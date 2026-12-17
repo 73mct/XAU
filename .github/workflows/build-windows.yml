@@ -10,6 +10,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 60
 
     steps:
       - name: Download repository
@@ -27,11 +28,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: extracted/OpenTrader-XAUUSD-Edition/opentrader/package-lock.json
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust compilation
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            extracted/OpenTrader-XAUUSD-Edition/opentrader/src-tauri -> target
 
       - name: Generate TypeScript bindings
         working-directory: extracted/OpenTrader-XAUUSD-Edition/opentrader/src-tauri
@@ -44,7 +53,7 @@ jobs:
       - name: Build Windows installer
         working-directory: extracted/OpenTrader-XAUUSD-Edition/opentrader
         env:
-          NODE_OPTIONS: --max-old-space-size=6144
+          NODE_OPTIONS: --max-old-space-size=5120
         run: npm run tauri -- build --bundles nsis,msi
 
       - name: Upload Windows installer
