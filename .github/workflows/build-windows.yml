@@ -43,6 +43,8 @@ jobs:
 
       - name: Build Windows installer
         working-directory: extracted/OpenTrader-XAUUSD-Edition/opentrader
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm run tauri -- build --bundles nsis,msi
 
       - name: Upload Windows installer
