@@ -33,7 +33,11 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Install dependencies
+      - name: Generate TypeScript bindings
+        working-directory: extracted/OpenTrader-XAUUSD-Edition/opentrader/src-tauri
+        run: cargo test --lib export_bindings
+
+      - name: Install JavaScript dependencies
         working-directory: extracted/OpenTrader-XAUUSD-Edition/opentrader
         run: npm ci
 
@@ -41,7 +45,7 @@ jobs:
         working-directory: extracted/OpenTrader-XAUUSD-Edition/opentrader
         run: npm run tauri -- build --bundles nsis,msi
 
-      - name: Upload installer
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: OpenTrader-XAUUSD-Installer
